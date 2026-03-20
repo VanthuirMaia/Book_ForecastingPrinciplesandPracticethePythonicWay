@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Forecasting — Guia de Estudo | Vanthuir Maia</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0d0d0f;
+        --surface: #141417;
+        --border: #252529;
+        --accent: #00e5a0;
+        --accent2: #ff6b35;
+        --accent3: #7c6fff;
+        --text: #e8e8ec;
+        --muted: #7a7a8a;
+        --card: #18181d;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Inter", sans-serif;
+        font-size: 16px;
+        line-height: 1.7;
+        overflow-x: hidden;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(0, 229, 160, 0.025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 229, 160, 0.025) 1px, transparent 1px);
+        background-size: 48px 48px;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .container {
+        position: relative;
+        z-index: 1;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 60px 28px 100px;
+      }
+
+      /* HEADER */
+      .tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 3px;
+        color: var(--accent);
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 52px);
+        font-weight: 700;
+        line-height: 1.1;
+        color: #fff;
+        margin-bottom: 16px;
+      }
+      h1 span {
+        color: var(--accent);
+      }
+      .subtitle {
+        font-size: 15px;
+        color: #a0a0b0;
+        line-height: 1.8;
+        max-width: 620px;
+        margin-bottom: 32px;
+      }
+
+      /* NOTICE */
+      .notice {
+        background: rgba(124, 111, 255, 0.07);
+        border: 1px solid rgba(124, 111, 255, 0.2);
+        border-radius: 6px;
+        padding: 20px 24px;
+        margin-bottom: 40px;
+      }
+      .notice-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 2px;
+        color: var(--accent3);
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .notice p {
+        font-size: 14px;
+        color: #c0bfe8;
+        line-height: 1.75;
+      }
+      .notice a {
+        color: var(--accent3);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(124, 111, 255, 0.4);
+      }
+      .notice a:hover {
+        color: #fff;
+      }
+
+      /* PROGRESS GERAL */
+      .progress-section {
+        margin-bottom: 48px;
+      }
+      .progress-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 10px;
+      }
+      .progress-title {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 2px;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+      .progress-count {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: var(--accent);
+      }
+      .progress-bar {
+        background: var(--border);
+        border-radius: 2px;
+        height: 4px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        background: linear-gradient(90deg, var(--accent), var(--accent3));
+        height: 100%;
+        border-radius: 2px;
+        transition: width 0.6s ease;
+      }
+      .progress-chapters {
+        display: flex;
+        gap: 4px;
+        margin-top: 8px;
+      }
+      .prog-dot {
+        flex: 1;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--border);
+      }
+      .prog-dot.done {
+        background: var(--accent);
+      }
+      .prog-dot.wip {
+        background: var(--accent3);
+      }
+
+      /* CHAPTER GRID */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 16px;
+        margin-bottom: 56px;
+      }
+
+      /* CARD */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 24px;
+        text-decoration: none;
+        color: inherit;
+        transition:
+          border-color 0.2s,
+          transform 0.15s;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: var(--border);
+        transition: background 0.2s;
+      }
+      .card.available:hover {
+        border-color: rgba(0, 229, 160, 0.4);
+        transform: translateY(-2px);
+      }
+      .card.available:hover::before {
+        background: var(--accent);
+      }
+      .card.available::before {
+        background: var(--accent);
+      }
+      .card.wip::before {
+        background: var(--accent3);
+      }
+      .card.locked {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .card.locked::before {
+        background: var(--border);
+      }
+
+      .card-num {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 2px;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+      .card.available .card-num {
+        color: var(--accent);
+      }
+      .card.wip .card-num {
+        color: var(--accent3);
+      }
+
+      .card-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #fff;
+        line-height: 1.3;
+      }
+      .card-desc {
+        font-size: 13px;
+        color: #8a8a9a;
+        line-height: 1.6;
+      }
+
+      .card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 4px;
+      }
+      .card-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9px;
+        letter-spacing: 1px;
+        padding: 3px 8px;
+        border-radius: 2px;
+        text-transform: uppercase;
+      }
+      .tag-done {
+        background: rgba(0, 229, 160, 0.1);
+        color: var(--accent);
+        border: 1px solid rgba(0, 229, 160, 0.2);
+      }
+      .tag-wip {
+        background: rgba(124, 111, 255, 0.1);
+        color: var(--accent3);
+        border: 1px solid rgba(124, 111, 255, 0.2);
+      }
+      .tag-soon {
+        background: rgba(122, 122, 138, 0.1);
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+
+      .card-arrow {
+        font-size: 16px;
+        color: var(--muted);
+      }
+      .card.available .card-arrow {
+        color: var(--accent);
+      }
+      .card.wip .card-arrow {
+        color: var(--accent3);
+      }
+
+      /* ABOUT */
+      .about {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 28px 32px;
+        margin-bottom: 40px;
+      }
+      .about-title {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 2px;
+        color: var(--accent);
+        text-transform: uppercase;
+        margin-bottom: 16px;
+      }
+      .about p {
+        font-size: 15px;
+        color: #b0b0c0;
+        line-height: 1.8;
+        margin-bottom: 12px;
+      }
+      .about p:last-child {
+        margin-bottom: 0;
+      }
+      .about strong {
+        color: var(--text);
+      }
+
+      /* CITATION */
+      .citation {
+        background: #0a0a0c;
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent3);
+        border-radius: 4px;
+        padding: 18px 22px;
+        margin-bottom: 40px;
+      }
+      .citation-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 2px;
+        color: var(--accent3);
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .citation p {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: #8a8ab0;
+        line-height: 1.8;
+      }
+      .citation a {
+        color: var(--accent3);
+        text-decoration: none;
+      }
+      .citation a:hover {
+        color: #fff;
+      }
+
+      /* FOOTER */
+      footer {
+        border-top: 1px solid var(--border);
+        padding-top: 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: gap;
+        gap: 16px;
+      }
+      .footer-left {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.8;
+      }
+      .footer-left a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      .footer-right {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--border);
+      }
+
+      /* DIVIDER */
+      .divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 40px 0;
+      }
+
+      /* SECTION TITLE */
+      .section-title {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 3px;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-bottom: 20px;
+      }
+
+      @media (max-width: 600px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        footer {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- HEADER -->
+      <header style="margin-bottom: 40px">
+        <span class="tag">Mestrado em Engenharia de Computacao — UPE</span>
+        <h1>Guia de Estudo<br /><span>Forecasting</span></h1>
+        <p class="subtitle">
+          Material complementar ao livro
+          <em>Forecasting: Principles and Practice, the Pythonic Way</em>. Cada
+          capitulo traz os graficos do livro recriados, o codigo Python que os
+          gera e quizzes interativos — tudo conectado a pesquisa de mestrado em
+          previsao de demanda com series hierarquicas.
+        </p>
+      </header>
+
+      <!-- AVISO DO PROJETO -->
+      <div class="notice">
+        <div class="notice-label">Sobre este projeto</div>
+        <p>
+          Este nao e um resumo oficial do livro. E um
+          <strong style="color: #fff">material de estudo pessoal</strong>,
+          criado para facilitar o entendimento dos conceitos atraves de graficos
+          interativos, codigo executavel e analogias praticas. Os graficos sao
+          reconstrucoes didaticas — para os dados e exemplos originais, consulte
+          o livro em
+          <a href="https://otexts.com/fpppy/" target="_blank"
+            >otexts.com/fpppy</a
+          >. <br /><br />
+          Os capitulos sao publicados conforme o estudo avanca. Novos capitulos
+          surgem toda semana.
+        </p>
+      </div>
+
+      <!-- PROGRESSO GERAL -->
+      <div class="progress-section">
+        <div class="progress-header">
+          <span class="progress-title">Progresso do livro</span>
+          <span class="progress-count">3 de 15 capitulos</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 20%"></div>
+        </div>
+        <div class="progress-chapters">
+          <div class="prog-dot done" title="Cap. 1"></div>
+          <div class="prog-dot done" title="Cap. 2"></div>
+          <div class="prog-dot done" title="Cap. 3"></div>
+          <div class="prog-dot" title="Cap. 4"></div>
+          <div class="prog-dot" title="Cap. 5"></div>
+          <div class="prog-dot" title="Cap. 6"></div>
+          <div class="prog-dot" title="Cap. 7"></div>
+          <div class="prog-dot" title="Cap. 8"></div>
+          <div class="prog-dot" title="Cap. 9"></div>
+          <div class="prog-dot" title="Cap. 10"></div>
+          <div class="prog-dot" title="Cap. 11"></div>
+          <div class="prog-dot" title="Cap. 12"></div>
+          <div class="prog-dot" title="Cap. 13"></div>
+          <div class="prog-dot" title="Cap. 14"></div>
+          <div class="prog-dot" title="Cap. 15"></div>
+        </div>
+      </div>
+
+      <!-- CAPITULOS DISPONIVEIS -->
+      <p class="section-title">Capitulos disponíveis</p>
+      <div class="grid">
+        <a href="cap01.html" class="card available">
+          <span class="card-num">Capitulo 1</span>
+          <span class="card-title">Introducao ao Forecasting</span>
+          <span class="card-desc"
+            >O que pode ser previsto, tipos de modelo, os 5 passos do projeto e
+            perspectiva estatistica.</span
+          >
+          <div class="card-footer">
+            <span class="card-tag tag-done">Disponivel</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="cap02.html" class="card available">
+          <span class="card-num">Capitulo 2</span>
+          <span class="card-title">Graficos de Series Temporais</span>
+          <span class="card-desc"
+            >Time plots, graficos sazonais, sub-series, scatter, lag plots e ACF
+            — com todos os graficos do livro.</span
+          >
+          <div class="card-footer">
+            <span class="card-tag tag-done">Disponivel</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+        <a href="cap03.html" class="card available">
+          <span class="card-num">Capitulo 3</span>
+          <span class="card-title">Decomposicao de Series Temporais</span>
+          <span class="card-desc"
+            >Transformacoes, medias moveis, decomposicao classica e STL — com
+            comparacao lado a lado.</span
+          >
+          <div class="card-footer">
+            <span class="card-tag tag-done">Disponivel</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- PROXIMOS CAPITULOS -->
+      <p class="section-title">Em breve</p>
+      <div class="grid">
+        <div class="card locked">
+          <span class="card-num">Capitulo 4</span>
+          <span class="card-title">Features de Series Temporais</span>
+          <span class="card-desc"
+            >Forca da sazonalidade, forca da tendencia, entropia espectral —
+            metricas que descrevem cada serie.</span
+          >
+          <div class="card-footer">
+            <span class="card-tag tag-soon">Em breve</span>
+            <span class="card-arrow">—</span>
+          </div>
+        </div>
+
+        <div class="card locked">
+          <span class="card-num">Capitulo 5</span>
+          <span class="card-title">Toolbox do Forecaster</span>
+          <span class="card-desc"
+            >Naive, Seasonal Naive, media movel — os baselines obrigatorios de
+            qualquer experimento.</span
+          >
+          <div class="card-footer">
+            <span class="card-tag tag-soon">Em breve</span>
+            <span class="card-arrow">—</span>
+          </div>
+        </div>
+
+        <div class="card locked">
+          <span class="card-num">Capitulo 8</span>
+          <span class="card-title">Suavizacao Exponencial (ETS)</span>
+          <span class="card-desc"
+            >Modelos ETS — muito usados em forecasting hierarquico como baseline
+            estatistico robusto.</span
+          >
+          <div class="card-footer">
+            <span class="card-tag tag-soon">Em breve</span>
+            <span class="card-arrow">—</span>
+          </div>
+        </div>
+
+        <div class="card locked">
+          <span class="card-num">Capitulo 9</span>
+          <span class="card-title">Modelos ARIMA</span>
+          <span class="card-desc"
+            >Box-Jenkins ARIMA — o baseline estatistico sofisticado.
+            Autocorrelacao, diferenciacao, selecao automatica.</span
+          >
+          <div class="card-footer">
+            <span class="card-tag tag-soon">Em breve</span>
+            <span class="card-arrow">—</span>
+          </div>
+        </div>
+
+        <div class="card locked">
+          <span class="card-num">Capitulo 11</span>
+          <span class="card-title">Forecasting Hierarquico</span>
+          <span class="card-desc"
+            >Nucleo da pesquisa. Reconciliacao BottomUp, TopDown, MinT —
+            coerencia entre niveis da hierarquia.</span
+          >
+          <div class="card-footer">
+            <span class="card-tag tag-soon">Em breve</span>
+            <span class="card-arrow">—</span>
+          </div>
+        </div>
+
+        <div class="card locked">
+          <span class="card-num">Capitulos 14–15</span>
+          <span class="card-title">Redes Neurais e Foundation Models</span>
+          <span class="card-desc"
+            >NHITS, NBEATS, iTransformer, TimeGPT — frontier da area e
+            diferencial do produto final.</span
+          >
+          <div class="card-footer">
+            <span class="card-tag tag-soon">Em breve</span>
+            <span class="card-arrow">—</span>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- SOBRE O PROJETO -->
+      <div class="about">
+        <div class="about-title">Contexto da pesquisa</div>
+        <p>
+          Este material foi desenvolvido como parte do
+          <strong>Mestrado em Engenharia de Computacao pela UPE</strong>, com
+          foco em previsao de demanda usando series hierarquicas. O objetivo da
+          pesquisa e desenvolver modelos que superem a media movel como baseline
+          — aplicados a problemas reais de gestao de estoque onde a demanda e
+          conhecida em estrutura hierarquica (produto &gt; categoria &gt; loja
+          &gt; regiao).
+        </p>
+        <p>
+          A abordagem de estudo e pratica: cada conceito e acompanhado de codigo
+          Python executavel, datasets reais do livro e conexao direta com os
+          desafios da pesquisa. O ecossistema principal e o
+          <strong>nixtlaverse</strong> (statsforecast, mlforecast,
+          neuralforecast, hierarchicalforecast).
+        </p>
+        <p>
+          Os capitulos sao publicados conforme o estudo avanca. O repositorio
+          com os notebooks <code>.ipynb</code> esta disponivel no
+          <a
+            href="https://github.com/VanthuirMaia/project_forecanting"
+            target="_blank"
+            style="color: var(--accent); text-decoration: none"
+            >GitHub</a
+          >.
+        </p>
+      </div>
+
+      <!-- CITACAO -->
+      <div class="citation">
+        <div class="citation-label">Citacao do livro</div>
+        <p>
+          Hyndman, R.J., Athanasopoulos, G., Garza, A., Challu, C.,
+          Mergenthaler, M., &amp; Olivares, K.G. (2025).<br />
+          <em>Forecasting: Principles and Practice, the Pythonic Way.</em><br />
+          OTexts: Melbourne, Australia.<br />
+          Disponivel em:
+          <a href="https://otexts.com/fpppy/" target="_blank"
+            >OTexts.com/fpppy</a
+          >.<br />
+          Acesso em 19 de marco de 2026.
+        </p>
+      </div>
+
+      <!-- FOOTER -->
+      <footer>
+        <div class="footer-left">
+          Material de estudo por
+          <strong style="color: var(--text)">Vanthuir Maia</strong><br />
+          Mestrado em Engenharia de Computacao — UPE<br />
+          Pesquisa: Previsao de Demanda com Series Hierarquicas<br />
+          <a
+            href="https://github.com/VanthuirMaia/project_forecanting"
+            target="_blank"
+            >github.com/VanthuirMaia/project_forecanting</a
+          >
+        </div>
+        <div class="footer-right">
+          Este nao e material oficial da OTexts.<br />
+          Todo o credito do conteudo original<br />
+          pertence aos autores do livro.
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
