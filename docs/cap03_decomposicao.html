@@ -576,6 +576,35 @@
     </style>
   </head>
   <body>
+    <!-- BOTAO HOME -->
+    <div style="position: relative; z-index: 2; padding: 16px 28px 0">
+      <a
+        href="index.html"
+        style="
+          font-family: &quot;JetBrains Mono&quot;, monospace;
+          font-size: 11px;
+          letter-spacing: 2px;
+          color: #7a7a8a;
+          text-decoration: none;
+          border: 1px solid #252529;
+          border-radius: 3px;
+          padding: 8px 16px;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          transition: all 0.2s;
+        "
+        onmouseover="
+          this.style.borderColor = '#00e5a0';
+          this.style.color = '#00e5a0';
+        "
+        onmouseout="
+          this.style.borderColor = '#252529';
+          this.style.color = '#7a7a8a';
+        "
+        >← índice</a
+      >
+    </div>
     <div class="container">
       <header style="margin-bottom: 56px">
         <span class="tag">Forecasting: Principles and Practice (fpppy)</span>
@@ -3714,9 +3743,11 @@ res_robust = stl_robust.fit()
       </div>
 
       <div class="nav-bottom">
-        <button class="nav-btn">← Cap. 2</button>
+        <button class="nav-btn" onclick="location.href = 'cap02_graficos.html'">
+          ← Anterior
+        </button>
         <span class="score-display" id="scoreDisplay">Quiz: 0/5</span>
-        <button class="nav-btn">Cap. 4 →</button>
+        <button class="nav-btn" disabled>Em breve →</button>
       </div>
     </div>
     <script>
