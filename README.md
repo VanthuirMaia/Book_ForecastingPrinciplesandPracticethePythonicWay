@@ -2,7 +2,7 @@
 
 Material complementar ao livro **Forecasting: Principles and Practice, the Pythonic Way**, desenvolvido como parte do Mestrado em Engenharia de Computação pela **UPE**.
 
-🌐 **Site do projeto:** [vanthuirmaia.github.io/project_forecanting](https://vanthuirmaia.github.io/project_forecanting/)
+🌐 **Site do projeto:** [vanthuirmaia.github.io/Book_ForecastingPrinciplesandPracticethePythonicWay/](https://vanthuirmaia.github.io/Book_ForecastingPrinciplesandPracticethePythonicWay/)
 
 ---
 
@@ -17,7 +17,7 @@ A pesquisa de mestrado tem foco em **previsão de demanda com séries hierárqui
 ## Estrutura
 
 ```
-project_forecanting/
+project_forecasting/
 ├── docs/                          # Site (GitHub Pages)
 │   ├── index.html
 │   ├── cap01.html
