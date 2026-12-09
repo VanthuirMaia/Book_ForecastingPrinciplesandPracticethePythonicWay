@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cap. 4 — Features de Series Temporais</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root { --bg: #0d0d0f; --surface: #141417; --border: #252529; --accent: #00e5a0; --accent2: #ff6b35; --accent3: #7c6fff; --text: #e8e8ec; --muted: #7a7a8a; --card: #18181d; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { background: var(--bg); color: var(--text); font-family: "Inter", sans-serif; font-size: 16px; line-height: 1.7; overflow-x: hidden; }
+      body::before { content: ""; position: fixed; inset: 0; background-image: linear-gradient(rgba(0, 229, 160, 0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 229, 160, 0.025) 1px, transparent 1px); background-size: 48px 48px; pointer-events: none; z-index: 0; }
+      .container { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding: 60px 28px 100px; }
+      .tag { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; display: block; margin-bottom: 16px; }
+      h1 { font-size: clamp(28px, 5vw, 48px); font-weight: 700; line-height: 1.1; color: #fff; margin-bottom: 20px; }
+      h1 span { color: var(--accent); }
+      .subtitle { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--muted); line-height: 1.8; max-width: 640px; border-left: 2px solid var(--border); padding-left: 16px; }
+      .section { margin-bottom: 40px; }
+      .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; cursor: pointer; user-select: none; padding: 4px 0; }
+      .section-num { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--accent); background: rgba(0, 229, 160, 0.08); border: 1px solid rgba(0, 229, 160, 0.2); padding: 4px 10px; border-radius: 2px; }
+      .section-title { font-size: 18px; font-weight: 600; color: #fff; flex: 1; }
+      .section-toggle { font-family: "JetBrains Mono", monospace; font-size: 18px; color: var(--muted); }
+      .section-header:hover .section-toggle { color: var(--accent); }
+      .section.open .section-toggle { transform: rotate(45deg); color: var(--accent); }
+      .section-body { display: none; animation: fadeIn 0.25s ease; }
+      .section.open .section-body { display: block; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+      .concept { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 22px 24px; margin-bottom: 14px; position: relative; overflow: hidden; }
+      .concept::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+      .concept.orange::before { background: var(--accent2); }
+      .concept.purple::before { background: var(--accent3); }
+      .concept-title { font-size: 12px; font-weight: 600; color: var(--accent); font-family: "JetBrains Mono", monospace; margin-bottom: 10px; letter-spacing: 0.5px; text-transform: uppercase; }
+      .concept p { font-size: 15px; color: #c8c8d4; }
+      .code-block { background: #0a0a0c; border: 1px solid var(--border); border-radius: 4px; padding: 18px 22px; margin: 14px 0; overflow-x: auto; }
+      .code-block pre { font-family: "JetBrains Mono", monospace; font-size: 13px; line-height: 1.9; color: #a8b8c8; white-space: pre; }
+      .kw { color: var(--accent3); }
+      .fn { color: var(--accent); }
+      .st { color: var(--accent2); }
+      .formula-box { background: #0a0a0c; border: 1px solid var(--border); border-radius: 4px; padding: 16px 22px; margin: 14px 0; text-align: center; }
+      .formula { font-family: "JetBrains Mono", monospace; font-size: 17px; color: var(--accent); letter-spacing: 0.5px; }
+      .nav-btn { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); background: none; border: 1px solid var(--border); padding: 10px 20px; border-radius: 3px; cursor: pointer; text-decoration: none; display: inline-block; margin-top: 20px;}
+      .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+      .hl { color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <!-- BOTAO HOME -->
+    <div style="position: relative; z-index: 2; padding: 16px 28px 0">
+      <a href="index.html" class="nav-btn" style="margin-top:0;">← índice</a>
+    </div>
+    <div class="container">
+      <header style="margin-bottom: 56px">
+        <span class="tag">Forecasting: Principles and Practice (fpppy)</span>
+        <h1>Cap. 4<br /><span>Features de Series Temporais</span></h1>
+        <p class="subtitle">
+          Estatísticas básicas, características de ACF e recursos STL.<br />O pacote tsfeatures permite sumarizar séries temporais em métricas úteis.
+        </p>
+      </header>
+
+      <!-- SEC 1: Estatísticas Simples -->
+      <div class="section open" id="s1">
+        <div class="section-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="section-num">4.1</span>
+          <span class="section-title">Estatísticas Simples</span>
+          <span class="section-toggle">+</span>
+        </div>
+        <div class="section-body">
+          <div class="concept">
+            <div class="concept-title">Resumo Numérico</div>
+            <p>
+              Qualquer resumo numérico calculado a partir de uma série temporal é uma característica.
+              Podemos calcular estatísticas básicas com pandas e o módulo tsfeatures.
+            </p>
+          </div>
+          <div class="code-block">
+            <pre><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> tsfeatures <span class="kw">import</span> tsfeatures
+
+aus_tourism = pd.read_csv(<span class="st">"../data/aus_tourism.csv"</span>, parse_dates=[<span class="st">"ds"</span>])
+mean_df = aus_tourism.groupby(<span class="st">"unique_id"</span>, as_index=<span class="kw">False</span>)[<span class="st">"y"</span>].mean()</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEC 2: ACF Features -->
+      <div class="section open" id="s2">
+        <div class="section-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="section-num">4.2</span>
+          <span class="section-title">ACF Features</span>
+          <span class="section-toggle">+</span>
+        </div>
+        <div class="section-body">
+          <div class="concept orange">
+            <div class="concept-title">Características de Autocorrelação</div>
+            <p>
+              Resume o quanto de autocorrelação existe em uma série. Inclui a soma dos quadrados 
+              dos dez primeiros coeficientes de autocorrelação da série original, diferençada e duplamente diferençada.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEC 3: STL Features -->
+      <div class="section open" id="s3">
+        <div class="section-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="section-num">4.3</span>
+          <span class="section-title">STL Features</span>
+          <span class="section-toggle">+</span>
+        </div>
+        <div class="section-body">
+          <div class="concept purple">
+            <div class="concept-title">Força da Tendência e Sazonalidade</div>
+            <p>
+              Baseado na decomposição STL, podemos medir quantitativamente o quão forte é a <span class="hl">tendência</span> e a <span class="hl">sazonalidade</span>. Valores próximos a 1 indicam força, próximos a 0 indicam ruído ou ausência.
+            </p>
+          </div>
+          <div class="formula-box">
+            <div class="formula">F_T = max(0, 1 - Var(R_t) / Var(T_t + R_t))</div>
+            <div class="formula-label">Força da Tendência (Strength of Trend)</div>
+          </div>
+           <div class="formula-box">
+            <div class="formula">F_S = max(0, 1 - Var(R_t) / Var(S_t + R_t))</div>
+            <div class="formula-label">Força da Sazonalidade (Strength of Seasonality)</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </body>
+</html>
